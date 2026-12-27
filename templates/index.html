@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Proshow Finale Ticket Reservation | Riviera 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <style>
+    :root {
+      --night: #08080a;
+      --gold: #e8bf79;
+      --cream: #f8eddb;
+      --muted: #c2b5a4;
+      --line: rgb(232 191 121 / 30%);
+      --foil: linear-gradient(112deg, #b18043, #f8dda5 35%, #d09d56 61%, #f6d99b 84%, #bc8d4d);
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    @property --remaining {
+      syntax: "<integer>";
+      inherits: false;
+      initial-value: 300;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      grid-template-rows: auto 1fr;
+      isolation: isolate;
+      color: var(--cream);
+      background: var(--night);
+      font: 1rem/1.5 Inter, system-ui, sans-serif;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background:
+        linear-gradient(180deg, rgb(8 8 10 / 58%), rgb(8 8 10 / 87%) 55%, #08080a),
+        url("/static/background.webp") center top / cover no-repeat,
+        radial-gradient(ellipse at 25% 0%, #362948, transparent 52%),
+        radial-gradient(ellipse at 76% 0%, #4a2b32, transparent 48%);
+    }
+
+    a { color: inherit; }
+    p { margin: 0; }
+
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 5px;
+    }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem clamp(1rem, 4vw, 2.5rem);
+      border-bottom: 1px solid var(--gold);
+      background: rgba(8, 8, 10, 0.86);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .masthead a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      font-size: clamp(0.8rem, 1.4vw, 0.75rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .wordmark { color: var(--gold); }
+
+    .account {
+      display: flex;
+      gap: clamp(0.75rem, 3vw, 1.75rem);
+      color: var(--muted);
+    }
+
+    .account a:hover { color: var(--gold); }
+
+    .hero {
+      display: grid;
+      place-content: center;
+      grid-template-columns: minmax(0, 48rem);
+      gap: 1rem;
+      padding: 2rem 1rem 5rem;
+    }
+
+    .ticket {
+      --split: 74%;
+      --notch: clamp(0.45rem, 1.5vw, 0.85rem);
+      display: block;
+      border-radius: 0.875rem;
+      text-decoration: none;
+      filter: drop-shadow(0 1rem 1.75rem rgb(0 0 0 / 55%));
+    }
+
+    .ticket-paper {
+      display: grid;
+      grid-template-columns: minmax(0, var(--split)) minmax(0, 1fr);
+      min-height: clamp(12rem, 35vw, 19rem);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: inherit;
+      background:
+        repeating-linear-gradient(118deg, rgb(255 255 255 / 1%) 0 1px, transparent 1px 5px),
+        linear-gradient(120deg, #181614, #0d0d0f 70%);
+      mask:
+        radial-gradient(circle at var(--split) 0, transparent var(--notch), #000 calc(var(--notch) + 1px)),
+        radial-gradient(circle at var(--split) 100%, transparent var(--notch), #000 calc(var(--notch) + 1px));
+      mask-composite: intersect;
+    }
+
+    .ticket-face {
+      position: relative;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+      padding: 2.5rem clamp(0.6rem, 4vw, 2.5rem);
+      text-align: center;
+    }
+
+    .ticket-face::before {
+      position: absolute;
+      inset: clamp(0.5rem, 2vw, 1rem);
+      border: 1px solid rgb(232 191 121 / 19%);
+      border-radius: 0.35rem;
+      content: "";
+      pointer-events: none;
+    }
+
+    .stars {
+      position: absolute;
+      inset: 0.95rem 0 auto;
+      color: #c7a36d;
+      font-size: clamp(0.5rem, 1.5vw, 0.75rem);
+      letter-spacing: 0.55em;
+      pointer-events: none;
+    }
+
+    .stars-bottom { inset: auto 0 0.95rem; }
+
+    .ticket-title {
+      color: var(--gold);
+      font: 700 clamp(2.8rem, 11vw, 7.1rem)/0.83 var(--serif);
+      letter-spacing: -0.045em;
+    }
+
+    @supports (background-clip: text) {
+      .ticket-title {
+        background: var(--foil);
+        background-clip: text;
+        color: transparent;
+      }
+    }
+
+    .ticket-subtitle {
+      color: var(--muted);
+      font-size: clamp(0.54rem, 1.5vw, 0.75rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .ticket-stub {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 1rem clamp(0.35rem, 2vw, 1.1rem);
+      border-inline-start: 1px dashed rgb(232 191 121 / 62%);
+      color: var(--gold);
+      background: rgb(232 191 121 / 3%);
+    }
+
+    .stub-price {
+      display: grid;
+      justify-items: center;
+      gap: 0.15rem;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .stub-price strong {
+      font: 700 clamp(1rem, 4vw, 2.5rem)/1 Georgia, serif;
+      letter-spacing: -0.04em;
+    }
+
+    .admit {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      color: var(--muted);
+      font-size: clamp(0.5rem, 1.5vw, 0.65rem);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      white-space: nowrap;
+    }
+
+    .ticket:hover .ticket-paper,
+    .ticket:focus-visible .ticket-paper { border-color: var(--gold); }
+
+    .inventory {
+      color: var(--muted);
+      text-align: center;
+      font-size: 1.2rem;
+    }
+
+    .inventory strong {
+      color: var(--cream);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .checkout {
+      display: none;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+      padding: 0.875rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.875rem;
+      background: linear-gradient(125deg, #1d1813, #101012 70%);
+      scroll-margin-top: 1rem;
+    }
+
+    .checkout:target { display: grid; }
+
+    .hold-copy, .payment-slot { display: grid; }
+    .hold-copy > *, .payment-slot > * { grid-area: 1 / 1; }
+    .hold-copy { font-size: 0.92; font-weight: 600; }
+
+    .timer {
+      color: var(--gold);
+      font: 700 1rem/1 var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @supports (width: round(down, 1px, 1px)) {
+      .checkout:target .timer {
+        animation: countdown 300s steps(300, end) forwards;
+      }
+    }
+
+    @keyframes countdown { to { --remaining: 0; } }
+
+    .actions { display: flex; gap: 0.5rem; }
+
+    .button {
+      display: inline-grid;
+      place-items: center;
+      min-height: 2.75rem;
+      padding: 0.6rem 0.9rem;
+      border: 1px solid transparent;
+      border-radius: 0.45rem;
+      color: #201408;
+      background: linear-gradient(90deg, #f3ca78, #e5a251);
+      font: 700 0.6875rem/1.25 Inter, system-ui, sans-serif;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .button:hover { background: #f6ce84; }
+
+    .btn-outline {
+      border-color: var(--line);
+      color: var(--cream);
+      background: transparent;
+    }
+
+    .btn-outline:hover { background: rgb(232 191 121 / 9%); }
+
+    .btn-gold {
+      border-color: var(--line);
+      color: var(--cream);
+      background: transparent;
+    }
+
+    .btn-gold:hover { background: rgb(232 191 121 / 9%); }
+
+    .expired {
+      visibility: hidden;
+      align-self: center;
+      color: var(--muted);
+    }
+
+    .checkout:target .active { animation: expire 300s step-end forwards; }
+    .checkout:target .expired { animation: reveal 300s step-end forwards; }
+
+    @keyframes expire { to { visibility: hidden; } }
+    @keyframes reveal { to { visibility: visible; } }
+
+    .payment-preview {
+      width: min(24rem, calc(100% - 2rem));
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 0.875rem;
+      color: var(--cream);
+      background: #171412;
+    }
+
+    .payment-preview::backdrop { background: rgb(8 8 10 / 78%); }
+    .payment-preview h2 { margin: 0 0 0.4rem; font: 700 1.75rem/1.1 var(--serif); }
+    .payment-preview p { margin-bottom: 1rem; color: var(--muted); font-size: 0.875rem; }
+
+    @media (max-width: 520px) {
+      .hero { padding-bottom: 3rem; }
+      .checkout { grid-template-columns: minmax(0, 1fr) auto; }
+      .actions { grid-column: 1 / -1; }
+      .actions > * { flex: 1; }
+      .payment-slot .button { width: 100%; }
+    }
+
+    .about {
+      color: var(--muted);
+      text-align:left;
+      font-size:1.2rem;
+    }
+
+    .about h2 {
+      text-decoration:underline;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      gap:1rem;
+      padding: 1rem 0;  
+    }
+    .details div {
+      display:grid;
+      gap:0.2rem;
+      text-align: center;
+    }
+
+    .detials span {
+      font-size:0.7rem;
+      font-weight:700;
+      letter-spacing: 0.14rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="./" aria-label="Riviera 2027, VIT Vellore">
+      RIVIERA 2027
+    </a>
+
+    <nav class="account" aria-label="Account">
+      <a href="/ticket">MY TICKETS</a>
+      <a href="/logout">LOGOUT</a>
+    </nav>
+  </header>
+
+  <main class="hero" id="reservation" aria-label="Festival ticket reservation">
+    <a class="ticket" href="#checkout" aria-label="Reserve a Proshow Finale 2027 ticket for ₹199">
+      <span class="ticket-paper">
+        <span class="ticket-face">
+          <span class="stars" aria-hidden="true">✦ ✧ ✦ ✧ ✦</span>
+          <span class="ticket-title">TICKET</span>
+          <span class="ticket-subtitle">Proshow Finale 2027 · CLICK TO RESERVE</span>
+          <span class="stars stars-bottom" aria-hidden="true">✦ ✧ ✦ ✧ ✦</span>
+        </span>
+
+        <span class="ticket-stub">
+          <span class="stub-price">PAY <strong>₹199</strong></span>
+          <span class="admit">ADMIT ONE</span>
+        </span>
+      </span>
+    </a>
+
+    <p class="inventory">Tickets left: <span id="avail-count">-</span></p>
+
+    <section class="checkout" id="checkout" tabindex="-1" aria-label="Checkout">
+      <p class="hold-copy">
+        <strong class="active">Pass #
+            <span id="pass-num">-</span>
+        </strong>
+        <span class="expired">Your pass hold expired</span>
+      </p>
+
+      <span class="timer" role="timer" aria-label="Time remaining"></span>
+
+      <div class="actions">
+        <div class="payment-slot">
+          <button class="btn-gold" onclick="confirmBooking()" type="button">
+            PAY ₹199
+          </button>
+          <a class="button expired" href="#reservation">BACK TO TICKET</a>
+        </div>
+        <button class="btn-outline" onclick="cancel()" href="#reservation">CANCEL</button>
+      </div>
+    </section>
+
+    <br>
+    <br>
+
+    <div class="about" style="margin-top: 1.5rem">
+      <h2>About the event</h2>
+      <p>Get ready for a cultural extravaganza with the most awaited Proshow Finale 2027.</p>
+      <p>Join us for music, dance and a whole lot of fun.</p>
+      <br>
+      <div class="details">
+        <div>
+          <strong>DATE</strong>
+          <span>14 FEB 2027</span>
+        </div>
+
+        <div>
+          <strong>TIME</strong>
+          <span>5 P.M - 8 P.M</span>
+        </div>
+
+        <div>
+          <strong>VENUE</strong>
+          <span>ANNA AUDITORIUM</span>
+        </div>
+      </div>
+      <br>
+      <p>Carry your IDs along with your QR codes kept ready, and gear up for a night to remember.
+      </p>
+    </div>
+  </main>
+  <script>
+    //Setting timer
+    let currentLock=null;
+    let timerInterval=null;
+
+    function startTimer(seconds=300) {
+      clearInterval(timerInterval);
+      const timer=document.getElementsByClassName("timer")[0];
+      let remaining=seconds;
+      timerInterval=setInterval(()=>{
+        const mins=String(Math.floor(remaining/60)).padStart(2,"0");
+        const secs=String(Math.floor(remaining%60)).padStart(2,"0");
+        if (timer) timer.textContent=`${mins}:${secs}`;
+        remaining--;
+
+        if (remaining<=0){
+          clearInterval(timerInterval);
+          alert("Time expired! Your pass has been released");
+          cancel();
+        }
+      },1000);
+    }
+
+    //seats counter
+    async function loadSeats() {
+      try{
+        const req = await fetch("/api/seats");
+        const data = await req.json();
+        const countAvail = document.getElementById("avail-count");
+        if (countAvail) countAvail.textContent = data.available;
+      }
+      catch (error) {
+      console.error(error);
+      } 
+    }
+    loadSeats();
+
+//payment
+    async function confirmBooking() {
+      try {
+        let lockData=currentLock;
+        if (!lockData) {
+          const req = await fetch("/api/lock", {method: "POST"});
+          lockData=await req.json();
+
+          if(req.status==409) {
+            alert("Passes are sold out! Check again later.");
+            return;
+          }
+          else if (!req.ok) {
+            alert("Something went wrong. Please try again later.");
+            return;
+          }
+          currentLock=lockData;
+          document.getElementById("pass-num").textContent = currentLock.seat_num;
+          loadSeats();
+          startTimer(300);
+        }
+        const options = {
+          key: lockData.key_id,
+          amount: 19900,
+          currency: "INR",
+          name: "Proshow Finale 2027",
+          description: `Pass #${lockData.seat_num}`,
+          order_id: lockData.order_id,
+          timeout: 300,
+
+          modal: {
+            ondismiss: function() {
+              console.long("Razorpay checkout closed");
+            }
+          },
+
+          handler: async function (response) {
+            const verifyReq = await fetch("/api/confirm", {
+              method: "POST",
+              headers: {
+                "Content-Type":"application/json"
+              },
+              body: JSON.stringify({
+                order_id: response.razorpay_order_id,
+                payment_id: response.razorpay_payment_id,
+                signature: response.razorpay_signature
+              })
+            });
+            const verifyData = await verifyReq.json();
+
+            if (verifyReq.ok && verifyData.success) {
+              alert("Payment successful!")
+              window.location.href = verifyData.redirect || "/ticket";
+            } else {
+              alert("Payment verification failed.");
+            }
+          }
+        };
+        const rzp = new Razorpay(options);
+        rzp.open();
+      }
+      catch (error) {
+        console.error(error);
+        alert("Something went wrong.");
+      }
+    }
+
+    //cancel booking
+    async function cancel() {
+      try{
+        clearInterval(timerInterval);
+        if (currentLock && currentLock.seat_id) {
+          await fetch(`/api/cancel/${currentLock.seat_id}`, {method:"POST"});
+          currentLock=null;
+        }
+        window.location.href="#reservation";
+      }
+      catch (error) {
+        console.error(error);
+        alert("Something went wrong.");
+      }
+    }
+  </script>
+</body>
+</html>
+
+
