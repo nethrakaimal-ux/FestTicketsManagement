@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Organiser | Riviera 2027</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    :root {
+      --bg: #070709;
+      --box: #08080a;
+      --gold: #e8bf79;
+      --gold-border: rgba(232, 191, 121, 0.45);
+      --cream: #f8eddb;
+      --muted: #b8aba0;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--cream);
+      font: 0.94rem/1.5 Inter, system-ui, sans-serif;
+      background:
+        linear-gradient(to bottom, rgba(7, 7, 9, 0.62), rgba(7, 7, 9, 0.88)),
+        url("/static/background.webp") center / cover fixed no-repeat;
+      background-color: var(--bg);
+    }
+
+    /* Top Nav Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem clamp(1rem, 4vw, 2.5rem);
+      border-bottom: 1px solid var(--gold-border);
+      background: rgba(8, 8, 10, 0.86);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    .nav {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .nav button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font: 600 0.78rem Inter, sans-serif;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .nav button:hover { color: var(--cream); }
+    .nav button.active {
+      color: var(--gold);
+      border-color: var(--gold-border);
+      background: rgba(232, 191, 121, 0.12);
+    }
+
+    .logout {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+    .logout:hover { color: var(--gold); }
+
+    .container {
+      max-width: 66rem;
+      margin: 0 auto;
+      padding: 2.25rem 1rem 4rem;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font: 700 clamp(2rem, 4vw, 2.6rem)/1.1 var(--serif);
+      color: var(--gold);
+    }
+    .sub { color: var(--muted); margin: 0 0 1.75rem; font-size: 0.88rem; }
+
+    /* Black boxes with gold borders */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card {
+      padding: 1.35rem;
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      background: var(--box);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .stat-label {
+      color: var(--gold);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .stat-value {
+      margin-top: 0.35rem;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    /* QR Scanner */
+    .scanner-wrap {
+      max-width: 420px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--gold-border);
+      background: var(--box);
+    }
+
+    #scan-msg {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--gold-border);
+      background: var(--box);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .ok { color: #6ee7b7; border-color: rgba(110, 231, 183, 0.5) !important; }
+    .err { color: #fca5a5; border-color: rgba(252, 165, 165, 0.5) !important; }
+
+    /* Bookings Table */
+    .search-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    input[type="search"] {
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--gold-border);
+      border-radius: 6px;
+      background: var(--box);
+      color: var(--cream);
+      min-width: 240px;
+      font-size: 0.85rem;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      padding: 0.75rem 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(232, 191, 121, 0.16);
+      white-space: nowrap;
+    }
+    th {
+      color: var(--gold);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .mono { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid var(--gold-border);
+    }
+    .paid { color: #6ee7b7; border-color: rgba(110, 231, 183, 0.45); }
+    .pending { color: #fcd34d; border-color: rgba(252, 211, 77, 0.45); }
+    .in { color: var(--gold); border-color: var(--gold-border); }
+
+    @media (max-width: 640px) {
+      .topbar { flex-wrap: wrap; gap: 0.75rem; }
+      .nav { order: 3; width: 100%; justify-content: center; }
+    }
+    .about {
+      color: var(--muted);
+      text-align:left;
+      font-size:1.2rem;
+    }
+
+    .about h2 {
+      text-decoration:underline;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      gap:1rem;
+      padding: 1rem 0;  
+    }
+    .details div {
+      display:grid;
+      gap:0.2rem;
+      text-align: center;
+    }
+
+    .detials span {
+      font-size:0.7rem;
+      font-weight:700;
+      letter-spacing: 0.14rem;
+    }
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/organiser">RIVIERA 2027</a>
+    <nav class="nav">
+      <button type="button" class="active" data-tab="overview">Overview</button>
+      <button type="button" data-tab="scan">QR Validation</button>
+      <button type="button" data-tab="bookings">Bookings</button>
+    </nav>
+    <a class="logout" href="/logout">LOGOUT</a>
+  </header>
+
+  <main class="container">
+    <!-- OVERVIEW -->
+    <section id="tab-overview">
+      <h1>Proshow Finale</h1>
+      <p class="sub">Live overview · 100 attendee seats · ₹199 per pass</p>
+
+      <div class="stats">
+        <div class="card">
+          <div class="stat-label">Tickets Sold</div>
+          <div class="stat-value">{{ sold }} / 100</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Active Holds (5m)</div>
+          <div class="stat-value">{{ active_locks }}</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Checked In</div>
+          <div class="stat-value">{{ checked_in }}</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Revenue</div>
+          <div class="stat-value">₹{{ "{:,}".format(revenue) }}</div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- QR VALIDATION -->
+    <section id="tab-scan" hidden>
+      <h1>QR Validation</h1>
+      <p class="sub">Scan an attendee's ticket at the gate.</p>
+
+      <div class="card scanner-wrap">
+        <div id="reader"></div>
+        <div id="scan-msg">Point the camera at a QR ticket.</div>
+      </div>
+    </section>
+
+    <!-- BOOKINGS -->
+    <section id="tab-bookings" hidden>
+      <div class="search-row">
+        <div>
+          <h1 style="margin:0;">Bookings</h1>
+          <p class="sub" style="margin:0;">All attendee transactions</p>
+        </div>
+        <input id="search" type="search" placeholder="Search name, reg no, or payment ID...">
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pass #</th>
+                <th>Name</th>
+                <th>Reg No.</th>
+                <th>Status</th>
+                <th>Payment ID</th>
+                <th>Check-In</th>
+              </tr>
+            </thead>
+            <tbody id="booking-rows">
+              {% for b in bookings %}
+              <tr>
+                <td>#{{ b.seat_num }}</td>
+                <td>{{ b.name }}</td>
+                <td class="mono">{{ b.reg_no or '-' }}</td>
+                <td><span class="pill {{ 'paid' if b.status == 'PAID' else 'pending' }}">{{ b.status }}</span></td>
+                <td class="mono">{{ b.razorpay_payment_id or '-' }}</td>
+                <td>
+                  {% if b.status == 'PAID' and b.checked_in %}
+                    <span class="pill in">CHECKED IN</span>
+                  {% elif b.status == 'PAID' %}
+                    <span class="mono">Pending</span>
+                  {% else %}
+                    <span class="mono">-</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" style="text-align:center; color: var(--muted);">No bookings yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll("[data-tab]");
+    const sections = {
+      overview: document.getElementById("tab-overview"),
+      scan: document.getElementById("tab-scan"),
+      bookings: document.getElementById("tab-bookings"),
+    };
+
+    let scanner = null;
+    let scanning = false;
+    let locked = false;
+
+    function startScanner() {
+      if (scanning) return;
+      const msg = document.getElementById("scan-msg");
+      if (!scanner) scanner = new Html5Qrcode("reader");
+
+      scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        async (token) => {
+          if (locked) return;
+          locked = true;
+          msg.textContent = "Checking...";
+          msg.className = "";
+
+          try {
+            const res = await fetch("/checkedin", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token: token.trim() })
+            });
+            const data = await res.json();
+            msg.textContent = data.message;
+            msg.className = data.ok ? "ok" : "err";
+            if (data.ok) {
+              setTimeout(() => location.reload(), 1200);
+              return;
+            }
+          } catch {
+            msg.textContent = "Network error.";
+            msg.className = "err";
+          }
+          setTimeout(() => { locked = false; }, 2200);
+        }
+      ).then(() => { scanning = true; })
+       .catch(() => {
+         msg.textContent = "Camera unavailable. Allow permission and use localhost or HTTPS.";
+         msg.className = "err";
+       });
+    }
+
+    function stopScanner() {
+      if (scanner && scanning) {
+        scanner.stop().catch(() => {});
+        scanning = false;
+      }
+    }
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabs.forEach((b) => b.classList.toggle("active", b === btn));
+        Object.entries(sections).forEach(([k, el]) => { el.hidden = k !== target; });
+        if (target === "scan") startScanner();
+        else stopScanner();
+      });
+    });
+
+    document.getElementById("search").addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase();
+      document.querySelectorAll("#booking-rows tr").forEach((tr) => {
+        tr.hidden = !tr.textContent.toLowerCase().includes(q);
+      });
+    });
+  </script>
+</body>
+</html>
