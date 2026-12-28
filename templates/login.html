@@ -322,7 +322,6 @@
             required
           >
         </div>
-
         <div class="field">
           <label for="reg_no">Registeration Number</label>
           <input
@@ -333,6 +332,7 @@
           <script>
             const emailInput = document.getElementById("email");
             const regInput = document.getElementById("reg_no");
+            const field = document.getElementsByClassName("field");
 
             emailInput.addEventListener("input", () => {
               const isAdmin = emailInput.value.startsWith("admin@");
