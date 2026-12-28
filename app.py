@@ -280,7 +280,7 @@ def checkedin():
     cursor = con.cursor(dictionary=True)
 
     cursor.execute("""
-        SELECT b.*, s.seat_num, u.name FROM bookings b
+        SELECT b.*, s.seat_num, u.name, u.reg_no FROM bookings b
         JOIN seats s ON b.seat_id=s.id
         JOIN users u ON b.user_id=u.id
         WHERE b.token=%s AND b.status='PAID'
