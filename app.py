@@ -51,11 +51,14 @@ def insert_data():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    EMAIL_REGEX = r"^[a-zA-Z0-9._%+-]+@(vitstudent|vit)\.ac\.in$"
     if request.method == "POST":
         email = request.form["email"].strip().lower()
         password = request.form["password"].strip()
         reg_no = request.form.get("reg_no", "").strip().upper()
 
+        if not re.match(EMAIL_REGEX,email):
+            return render_template("register.html",error="Please enter valid VIT Email address.")
         con = get_database()
         cursor = con.cursor(dictionary=True)
 
@@ -75,7 +78,7 @@ def login():
             session["role"] = user["role"]
             session["reg_no"] = user.get("reg_no")
             return redirect(url_for("organiser" if user["role"] == "ORGANISER" else "index"))
-        return render_template("login.html", error="Wrong email or password.")
+        return render_template("login.html", error="Incorrect credentials")
     return render_template("login.html")
 
 @app.route("/register",methods=["GET", "POST"])
