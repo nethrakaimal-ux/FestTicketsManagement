@@ -333,7 +333,6 @@ def organiser():
         active_locks=active_locks,
         checked_in=checked_in
     )
-
+insert_data()
 if __name__ == "__main__":
-    insert_data()
     app.run(host="0.0.0.0", port=5000, debug=False)
