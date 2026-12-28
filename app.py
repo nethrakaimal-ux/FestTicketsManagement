@@ -300,7 +300,7 @@ def checkedin():
     con.commit()
     cursor.close()
     con.close()
-    return jsonify({"ok": True, "message": f"ENTRY ALLOWED - {booking['name']}"})
+    return jsonify({"ok": True, "message": f"CHECKED IN - {booking['reg_no']}})
 
 @app.route("/organiser")
 def organiser():
