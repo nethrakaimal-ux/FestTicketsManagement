@@ -2,6 +2,10 @@
 
 An event-ticketing and QR check-in platform created with **Flask**, **MySQL** and **Razorpay** for a college event based on the given conditions.
 
+## Deployed Application link
+festticketsmanagement-production-0ab6b728.up.railway.app
+
+
 ## Features
 
 ### 1. Login/Register Page
@@ -23,9 +27,14 @@ The organisers can access the following:
 * QR code scanner
 * Organiser/Crew pass
 * Total fund received
+Demo Organiser Portal credentials:
+- **Email ID:** admin@fest.in
+- **Password:** admin@123
+- No registration number required for admins
 
 ### 4. Razorpay Integration
-Order creation and signature verification before proceeding to pay.
+Order creation and signature verification after payment completion.
+Razorpay, in this application, is used in Test Mode.
 
 ### 5. Security
 Environment variables (passwords and secret codes) protected via `.env` and hidden from git by  `.gitignore` files.
@@ -56,7 +65,7 @@ Environment variables (passwords and secret codes) protected via `.env` and hidd
    python app.py
    ```
 
-## Techinal Decisions
+## Technical Decisions
 1. **Flask(Python):** Chosen for its light-weight structure and quick set-up of REST APIs.
 2. **MySQL:** Used as relational database to store all entered data in a structured manner and avoid double bookings.
 3. **`html5-qrcode`:** Allows browser-based QR scanning without requiring an external app.
