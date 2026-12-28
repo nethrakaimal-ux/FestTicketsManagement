@@ -3,13 +3,13 @@
 An event-ticketing and QR check-in platform created with **Flask**, **MySQL** and **Razorpay** for a college event based on the given conditions.
 
 ## Deployed Application link
-festticketsmanagement-production-0ab6b728.up.railway.app
-
+https://festticketsmanagement-production-0ab6b728.up.railway.app
 
 ## Features
 
 ### 1. Login/Register Page
 This page asks for email ID, password and registration number (in case of attendee) and redirects to the next page depending on role of the person logging in/registering.
+The Email ID box accepts only emails ending with `@vitstudent.ac.in` for students and `@vit.ac.in` for faculty and admins.
 
 ### 2. Attendee Dashboard
 The attendees can access the following:
@@ -28,7 +28,7 @@ The organisers can access the following:
 * Organiser/Crew pass
 * Total fund received
 Demo Organiser Portal credentials:
-- **Email ID:** admin@fest.in
+- **Email ID:** admin@vit.ac.in
 - **Password:** admin@123
 - No registration number required for admins
 
