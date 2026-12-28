@@ -116,6 +116,8 @@ def logout():
 def index():
     if "user_id" not in session:
         return redirect(url_for("login"))
+    if session.get("role") == "ORGANISER":
+        return redirect(url_for("organiser"))
     return render_template("index.html", name=session["name"])
 
 @app.route("/api/seats")
