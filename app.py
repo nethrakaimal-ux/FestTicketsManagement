@@ -20,7 +20,7 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 REG_NO_PATTERN = re.compile(r"^[0-9]{2}[A-Za-z]{3}[0-9]{4}$")
 
-sql = {"host": os.getenv("DB_HOST"), "user": os.getenv("DB_USER"), "password": os.getenv("DB_PWD"), "database": os.getenv("DB")}
+sql = {"host": os.getenv("DB_HOST"), "port": os.getenv("DB_PORT",3306), "user": os.getenv("DB_USER"), "password": os.getenv("DB_PWD"), "database": os.getenv("DB")}
 
 def get_database():
     return sqltor.connect(**sql)
