@@ -166,7 +166,32 @@
     }
 
     .stars-bottom { inset: auto 0 0.9rem; }
+    .ticket-paper {
+      overflow: visible;
+    }
 
+    .ticket-stub-area {
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-inline-start: 1px dashed rgb(232 191 121 / 62%);
+      background: #12100e;
+      overflow: visible;
+      border-radius: 0 0.875rem 0.875rem 0;
+    }
+
+    /* Slight realistic paper shadow under the stub as it separates */
+    .ticket.ripped .ticket-stub {
+      border-inline-start: none;
+      box-shadow: -8px 12px 24px rgb(0 0 0 / 65%);
+      clip-path: polygon(
+        5% 0%, 0% 5%, 6% 11%, 0% 17%, 5% 23%, 0% 30%, 6% 37%, 0% 44%,
+        5% 51%, 0% 58%, 6% 65%, 0% 72%, 5% 79%, 0% 86%, 6% 93%, 0% 100%,
+        100% 100%, 100% 0%
+      );
+      animation: realPaperRip 1.05s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+      pointer-events: none;
+    }
     .ticket-title {
       color: var(--gold);
       font: 700 clamp(2.4rem, 9vw, 5.2rem)/0.88 var(--serif);
@@ -307,21 +332,21 @@
     }
 
     /* Two-stage motion: first peel/rip slightly, then fall away */
-    @keyframes paperTear {
+    @keyframes realPaperRip {
       0% {
-        transform: translate(0, 0) rotate(0deg);
+        transform: perspective(600px) translate(0, 0) rotate(0deg) rotateY(0deg);
         opacity: 1;
       }
-      22% {
-        transform: translate(6px, -4px) rotate(4deg);
+      20% {
+        transform: perspective(600px) translate(5px, -3px) rotate(3deg) rotateY(-12deg);
         opacity: 1;
       }
-      45% {
-        transform: translate(18px, 14px) rotate(11deg);
-        opacity: 0.95;
+      50% {
+        transform: perspective(600px) translate(22px, 18px) rotate(14deg) rotateY(-22deg);
+        opacity: 0.96;
       }
       100% {
-        transform: translate(42%, 125%) rotate(28deg);
+        transform: perspective(600px) translate(55px, 160px) rotate(34deg) rotateY(-30deg);
         opacity: 0;
       }
     }
