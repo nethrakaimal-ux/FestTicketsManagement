@@ -1,194 +1,409 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>My Tickets — Riviera 2027</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>My Tickets | Riviera 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --night: #08080a;
+      --gold: #e8bf79;
+      --cream: #f8eddb;
+      --muted: #c2b5a4;
+      --line: rgb(232 191 121 / 30%);
+      --foil: linear-gradient(112deg, #b18043, #f8dda5 35%, #d09d56 61%, #f6d99b 84%, #bc8d4d);
+      --serif: "Cormorant Garamond", Georgia, serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
     body {
-    margin: 0;
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    background-color: #0b0b0d;
-    color: #f5f5f5;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 16px;
-    }
-    h1 {
-    color: #d4af37;
-    letter-spacing: 2px;
-    margin-bottom: 24px;
-    font-size: 1.8rem;
-    }
-    .ticket-wrapper {
-    position: relative;
-    width: min(100%, 360px);
-    margin: 0 auto 1.5rem;
-    border-radius: 18px;
-    overflow: hidden;
-    border: 1px solid rgb(232 205 235 / 24%);
-    background: #191522;
-    box-shadow: 0 18px 40px rgb(0 0 0 / 50%);
+      display: grid;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      grid-template-rows: auto 1fr;
+      isolation: isolate;
+      color: var(--cream);
+      background: var(--night);
+      font: 1rem/1.5 Inter, system-ui, sans-serif;
     }
 
-    .ticket-top {
-    padding: 1.4rem 1.5rem 1.1rem;
-    background: linear-gradient(145deg, #22192b, #191522);
-    text-align: left;
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background:
+        linear-gradient(180deg, rgb(8 8 10 / 58%), rgb(8 8 10 / 87%) 55%, #08080a),
+        url("/static/background.webp") center top / cover no-repeat,
+        radial-gradient(ellipse at 25% 0%, #362948, transparent 52%),
+        radial-gradient(ellipse at 76% 0%, #4a2b32, transparent 48%);
     }
 
-    .ticket-top .event-tag {
-    color: #f3c278;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
+    a { color: inherit; }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem clamp(1rem, 4vw, 2.5rem);
+      border-bottom: 1px solid var(--gold);
+      background: rgba(8, 8, 10, 0.86);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
 
-    .ticket-top h2 {
-    margin: 0.3rem 0 0.6rem;
-    font-size: 1.4rem;
-    color: #fff2e4;
+    .masthead a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      font-size: clamp(0.8rem, 1.4vw, 0.75rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      white-space: nowrap;
     }
 
-    .ticket-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.85rem;
-    color: #d2c6d8;
+    .wordmark { color: var(--gold); }
+
+    .account {
+      display: flex;
+      gap: clamp(0.75rem, 3vw, 1.75rem);
+      color: var(--muted);
     }
 
-    .ticket-perforation {
-    position: relative;
-    border-top: 2px dashed rgb(243 194 120 / 35%);
-    margin: 0;
+    .account a:hover { color: var(--gold); }
+
+    .hero {
+      display: grid;
+      align-content: start;
+      justify-content: center;
+      grid-template-columns: minmax(0, 48rem);
+      gap: 1.5rem;
+      padding: 2.5rem 1rem 5rem;
     }
 
-    .ticket-bottom {
-    position: relative;
-    padding: 1.25rem;
-    background: #141521;
-    text-align: center;
-    min-height: 210px;
-    display: grid;
-    place-items: center;
+    .page-heading {
+      text-align: center;
     }
 
-    .qr-box img {
-    width: 165px;
-    height: 165px;
-    border-radius: 10px;
-    background: #fff;
-    padding: 8px;
+    .page-heading h1 {
+      margin: 0;
+      color: var(--gold);
+      font: 700 clamp(2rem, 6vw, 3rem)/1 var(--serif);
+      letter-spacing: 0.02em;
     }
 
-    .qr-box p {
-    margin: 0.5rem 0 0;
-    font-size: 0.78rem;
-    color: #d2c6d8;
+    .page-heading p {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
     }
 
-    .tear-stub {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    cursor: pointer;
-    background: linear-gradient(135deg, #f3ca78, #e5a251);
-    color: #231609;
-    font-weight: 700;
-    font-size: 0.9rem;
-    letter-spacing: 0.08em;
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
-    transform-origin: left top;
+    /* Exact same ticket shell from index.html */
+    .ticket {
+      --split: 68%;
+      --notch: clamp(0.45rem, 1.5vw, 0.85rem);
+      position: relative;
+      display: block;
+      border-radius: 0.875rem;
+      cursor: pointer;
+      filter: drop-shadow(0 1rem 1.75rem rgb(0 0 0 / 55%));
     }
 
-    .ticket-wrapper.ripped .tear-stub {
-    transform: translateY(115%) rotate(12deg);
-    opacity: 0;
-    pointer-events: none;
+    .ticket-paper {
+      display: grid;
+      grid-template-columns: minmax(0, var(--split)) minmax(0, 1fr);
+      min-height: clamp(12.5rem, 36vw, 19rem);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: inherit;
+      background:
+        repeating-linear-gradient(118deg, rgb(255 255 255 / 1%) 0 1px, transparent 1px 5px),
+        linear-gradient(120deg, #181614, #0d0d0f 70%);
+      mask:
+        radial-gradient(circle at var(--split) 0, transparent var(--notch), #000 calc(var(--notch) + 1px)),
+        radial-gradient(circle at var(--split) 100%, transparent var(--notch), #000 calc(var(--notch) + 1px));
+      mask-composite: intersect;
     }
-    .status {
-    display: inline-block;
-    background: rgba(212, 175, 55, 0.15);
-    color: #d4af37;
-    border: 1px solid #d4af37;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    letter-spacing: 1px;
-    margin-bottom: 18px;
+
+    .ticket-face {
+      position: relative;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+      padding: 2.2rem clamp(0.7rem, 4vw, 2.2rem);
+      text-align: center;
     }
-    .qr-box {
-    background: #ffffff;
-    padding: 12px;
-    border-radius: 10px;
-    display: inline-block;
-    margin-bottom: 16px;
+
+    .ticket-face::before {
+      position: absolute;
+      inset: clamp(0.5rem, 2vw, 1rem);
+      border: 1px solid rgb(232 191 121 / 19%);
+      border-radius: 0.35rem;
+      content: "";
+      pointer-events: none;
     }
-    .meta {
-    font-size: 0.85rem;
-    color: #b0b0b8;
-    margin: 4px 0;
-    word-break: break-all;
+
+    .stars {
+      position: absolute;
+      inset: 0.9rem 0 auto;
+      color: #c7a36d;
+      font-size: clamp(0.5rem, 1.5vw, 0.75rem);
+      letter-spacing: 0.55em;
+      pointer-events: none;
     }
-    .btn {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 10px 20px;
-    background: #d4af37;
-    color: #0b0b0d;
-    text-decoration: none;
-    font-weight: 600;
-    border-radius: 8px;
+
+    .stars-bottom { inset: auto 0 0.9rem; }
+
+    .ticket-title {
+      color: var(--gold);
+      font: 700 clamp(2.4rem, 9vw, 5.2rem)/0.88 var(--serif);
+      letter-spacing: -0.04em;
     }
+
+    @supports (background-clip: text) {
+      .ticket-title {
+        background: var(--foil);
+        background-clip: text;
+        color: transparent;
+      }
+    }
+
+    .ticket-subtitle {
+      color: var(--muted);
+      font-size: clamp(0.58rem, 1.5vw, 0.75rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .ticket-holder {
+      color: var(--cream);
+      font-size: clamp(0.68rem, 1.7vw, 0.85rem);
+      letter-spacing: 0.06em;
+      margin-top: 0.25rem;
+    }
+
+    /* Right side holds the QR underneath + the rip-off stub on top */
+    .ticket-stub-area {
+      position: relative;
+      display: grid;
+      place-items: center;
+      border-inline-start: 1px dashed rgb(232 191 121 / 62%);
+      background: #12100e;
+      overflow: hidden;
+    }
+
+    /* Brief bright line flash along the perforation as it rips */
+    .ticket-stub-area::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 2px;
+      background: var(--cream);
+      opacity: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .ticket.ripped .ticket-stub-area::before {
+      animation: tearFlash 0.32s ease-out forwards;
+    }
+
+    /* QR code hidden under the stub */
+    .qr-reveal {
+      display: grid;
+      justify-items: center;
+      gap: 0.4rem;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .qr-reveal img {
+      width: clamp(90px, 18vw, 155px);
+      height: clamp(90px, 18vw, 155px);
+      background: #ffffff;
+      padding: 6px;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .qr-reveal span {
+      font-size: clamp(0.52rem, 1.2vw, 0.65rem);
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    /* Tear-off stub matching index.html */
+    .ticket-stub {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 1rem clamp(0.35rem, 2vw, 1.1rem);
+      color: var(--gold);
+      background: linear-gradient(145deg, #211b14, #14110d);
+      border-inline-start: 1px dashed rgb(232 191 121 / 62%);
+      transform-origin: bottom left;
+      will-change: transform, opacity;
+      z-index: 2;
+    }
+
+    .stub-price {
+      display: grid;
+      justify-items: center;
+      gap: 0.2rem;
+      font-size: clamp(0.5rem, 1.2vw, 0.62rem);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-align: center;
+    }
+
+    .stub-price strong {
+      font: 700 clamp(0.95rem, 3vw, 1.8rem)/1 Georgia, serif;
+      letter-spacing: -0.02em;
+    }
+
+    .admit {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      color: var(--muted);
+      font-size: clamp(0.5rem, 1.4vw, 0.65rem);
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      white-space: nowrap;
+    }
+
+    /* Jagged paper teeth revealed once it starts tearing */
+    .ticket.ripped .ticket-stub {
+      border-inline-start: none;
+      clip-path: polygon(
+        4% 0%, 0% 6%, 5% 12%, 0% 18%, 4% 25%, 0% 32%, 5% 39%, 0% 46%,
+        4% 53%, 0% 60%, 5% 67%, 0% 74%, 4% 81%, 0% 88%, 5% 94%, 0% 100%,
+        100% 100%, 100% 0%
+      );
+      animation: paperTear 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes tearFlash {
+      0%   { opacity: 0.9; transform: scaleY(0.15); transform-origin: top; }
+      50%  { opacity: 0.7; transform: scaleY(1); }
+      100% { opacity: 0;   transform: scaleY(1); }
+    }
+
+    /* Two-stage motion: first peel/rip slightly, then fall away */
+    @keyframes paperTear {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+        opacity: 1;
+      }
+      22% {
+        transform: translate(6px, -4px) rotate(4deg);
+        opacity: 1;
+      }
+      45% {
+        transform: translate(18px, 14px) rotate(11deg);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate(42%, 125%) rotate(28deg);
+        opacity: 0;
+      }
+    }
+
+    .ticket:hover .ticket-paper {
+      border-color: var(--gold);
+    }
+
     .empty {
-    color: #b0b0b8;
-    text-align: center;
-    margin-top: 40px;
+      text-align: center;
+      color: var(--muted);
+      padding: 3rem 1rem;
+      border: 1px dashed var(--line);
+      border-radius: 0.875rem;
     }
-</style>
+
+    .btn-home {
+      justify-self: center;
+      display: inline-grid;
+      place-items: center;
+      min-height: 2.75rem;
+      padding: 0.6rem 1.4rem;
+      border-radius: 0.45rem;
+      color: #201408;
+      background: linear-gradient(90deg, #f3ca78, #e5a251);
+      font: 700 0.75rem/1.25 Inter, system-ui, sans-serif;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+    }
+  </style>
 </head>
 <body>
-<h1>Proshow Finale 2027 — YOUR PASS</h1>
-<h2>ATTENDEE</h2>
+  <header class="masthead">
+    <a class="wordmark" href="/">RIVIERA 2027</a>
+    <nav class="account" aria-label="Account">
+      <a href="/">HOME</a>
+      <a href="/logout">LOGOUT</a>
+    </nav>
+  </header>
 
-{% if tickets %}
-    {% for i in tickets %}
-  <div class="ticket-wrapper" onclick="this.classList.add('ripped')">
-    <div class="ticket-top">
-      <div class="event-tag">RIVIERA 2027 • PROSHOW FINALE</div>
-      <h2>Seat #{{ i.seat_num }}</h2>
-      <div class="ticket-meta">
-        <span>{{ i.name or session.get('reg_no') or 'Attendee' }}</span>
-        <span>STATUS: PAID</span>
-      </div>
+  <main class="hero">
+    <div class="page-heading">
+      <h1>Your Passes</h1>
+      <p>Tap a ticket to tear the stub and reveal your entry QR code</p>
     </div>
 
-    <div class="ticket-perforation"></div>
+    {% if tickets %}
+      {% for i in tickets %}
+        <div class="ticket" onclick="this.classList.add('ripped'); navigator.vibrate?.(15);" role="button" tabindex="0" aria-label="Tear ticket stub to reveal QR code">
+          <span class="ticket-paper">
+            <span class="ticket-face">
+              <span class="stars" aria-hidden="true">✦ ✧ ✦ ✧ ✦</span>
+              <span class="ticket-title">PASS #{{ i.seat_num }}</span>
+              <span class="ticket-subtitle">PROSHOW FINALE 2027 · ANNA AUDITORIUM</span>
+              <span class="ticket-holder">{{ i.name or session.get('reg_no') or 'ATTENDEE' }}</span>
+              <span class="stars stars-bottom" aria-hidden="true">✦ ✧ ✦ ✧ ✦</span>
+            </span>
 
-    <div class="ticket-bottom">
-      <div class="qr-box">
-        <img src="data:image/png;base64,{{ i.qr_code }}" alt="Entry QR Code">
-        <p>Show this QR code at the gate</p>
+            <span class="ticket-stub-area">
+              <span class="qr-reveal">
+                <img src="data:image/png;base64,{{ i.qr_code }}" alt="Entry QR Code">
+                <span>SCAN AT GATE</span>
+              </span>
+
+              <span class="ticket-stub">
+                <span class="stub-price">
+                  TAP TO TEAR
+                  <strong>QR</strong>
+                </span>
+                <span class="admit">ADMIT ONE</span>
+              </span>
+            </span>
+          </span>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">
+        <p>No confirmed tickets found yet.</p>
       </div>
+    {% endif %}
 
-      <div class="tear-stub">
-        <span>TAP TO TEAR &amp; SHOW QR</span>
-      </div>
-    </div>
-  </div>
-{% endfor %}
-{% else %}
-    <div class="empty">
-    <p>No confirmed tickets found yet.</p>
-    <a class="btn" href="/">Book a Pass</a>
-    </div>
-{% endif %}
-
-<a class="btn" href="/">Back to Home</a>
+    <a class="btn-home" href="/">BACK TO HOME</a>
+  </main>
 </body>
 </html>
