@@ -96,9 +96,7 @@ def register():
         cursor = con.cursor(dictionary=True)
 
         if email.startswith("admin@") or "@admin" in email or email.endswith("vit.ac.in"):
-            cursor.execute("SELECT * FROM users WHERE email=%s AND password=%s", (email, password))
-        else:
-            cursor.execute("SELECT * FROM users WHERE email=%s AND password=%s AND reg_no=%s", (email, password, reg_no))
+            reg_no=None
         
 
         try:
