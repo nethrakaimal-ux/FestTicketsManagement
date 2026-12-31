@@ -298,14 +298,14 @@
             {{ error }}
         </div>
     {% endif %}
-      <form class="login-form" action="/login" method="POST" action ="{{url_for('login')}}">
+      <form class="login-form" method="POST" action ="{{url_for('login')}}">
         <div class="field">
           <label for="email">Email</label>
           <input
             id="email"
             name="email"
             type="email"
-            pattern="+@(vitstudent|vit)\.ac\.in$"
+            pattern=".+@(vitstudent|vit)\.ac\.in$"
             title="Please enter valid VIT Email address"
             autocomplete="username"
             required
@@ -322,6 +322,7 @@
             required
           >
         </div>
+
         <div class="field">
           <label for="reg_no">Registeration Number</label>
           <input
@@ -333,11 +334,12 @@
             const emailInput = document.getElementById("email");
             const regInput = document.getElementById("reg_no");
             const field = document.getElementsByClassName("field");
+            
 
             emailInput.addEventListener("input", () => {
               const isAdmin = emailInput.value.startsWith("admin@");
               regInput.required = !isAdmin;
-              regInput.style.display = isAdmin ? "none" : "";
+              field.style.display = isAdmin ? "none" : "";
               if (isAdmin) {
                 regInput.value = "";
               }
