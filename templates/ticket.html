@@ -33,6 +33,7 @@
       color: var(--cream);
       background: var(--night);
       font: 1rem/1.5 Inter, system-ui, sans-serif;
+      overflow-x: hidden;
     }
 
     body::before {
@@ -89,7 +90,7 @@
       justify-content: center;
       grid-template-columns: minmax(0, 48rem);
       gap: 1.5rem;
-      padding: 2.5rem 1rem 5rem;
+      padding: 2.5rem 1rem 6rem;
     }
 
     .page-heading {
@@ -124,7 +125,7 @@
       display: grid;
       grid-template-columns: minmax(0, var(--split)) minmax(0, 1fr);
       min-height: clamp(12.5rem, 36vw, 19rem);
-      overflow: hidden;
+      overflow: visible;
       border: 1px solid var(--line);
       border-radius: inherit;
       background:
@@ -166,32 +167,7 @@
     }
 
     .stars-bottom { inset: auto 0 0.9rem; }
-    .ticket-paper {
-      overflow: visible;
-    }
 
-    .ticket-stub-area {
-      position: relative;
-      display: grid;
-      place-items: center;
-      border-inline-start: 1px dashed rgb(232 191 121 / 62%);
-      background: #12100e;
-      overflow: visible;
-      border-radius: 0 0.875rem 0.875rem 0;
-    }
-
-    /* Slight realistic paper shadow under the stub as it separates */
-    .ticket.ripped .ticket-stub {
-      border-inline-start: none;
-      box-shadow: -8px 12px 24px rgb(0 0 0 / 65%);
-      clip-path: polygon(
-        5% 0%, 0% 5%, 6% 11%, 0% 17%, 5% 23%, 0% 30%, 6% 37%, 0% 44%,
-        5% 51%, 0% 58%, 6% 65%, 0% 72%, 5% 79%, 0% 86%, 6% 93%, 0% 100%,
-        100% 100%, 100% 0%
-      );
-      animation: realPaperRip 1.05s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
-      pointer-events: none;
-    }
     .ticket-title {
       color: var(--gold);
       font: 700 clamp(2.4rem, 9vw, 5.2rem)/0.88 var(--serif);
@@ -227,7 +203,8 @@
       place-items: center;
       border-inline-start: 1px dashed rgb(232 191 121 / 62%);
       background: #12100e;
-      overflow: hidden;
+      overflow: visible;
+      border-radius: 0 0.875rem 0.875rem 0;
     }
 
     /* Brief bright line flash along the perforation as it rips */
@@ -283,6 +260,7 @@
       color: var(--gold);
       background: linear-gradient(145deg, #211b14, #14110d);
       border-inline-start: 1px dashed rgb(232 191 121 / 62%);
+      border-radius: 0 0.875rem 0.875rem 0;
       transform-origin: bottom left;
       will-change: transform, opacity;
       z-index: 2;
@@ -313,15 +291,16 @@
       white-space: nowrap;
     }
 
-    /* Jagged paper teeth revealed once it starts tearing */
+    /* Jagged paper teeth + shadow once it starts tearing */
     .ticket.ripped .ticket-stub {
       border-inline-start: none;
+      box-shadow: -8px 12px 24px rgb(0 0 0 / 65%);
       clip-path: polygon(
-        4% 0%, 0% 6%, 5% 12%, 0% 18%, 4% 25%, 0% 32%, 5% 39%, 0% 46%,
-        4% 53%, 0% 60%, 5% 67%, 0% 74%, 4% 81%, 0% 88%, 5% 94%, 0% 100%,
+        5% 0%, 0% 5%, 6% 11%, 0% 17%, 5% 23%, 0% 30%, 6% 37%, 0% 44%,
+        5% 51%, 0% 58%, 6% 65%, 0% 72%, 5% 79%, 0% 86%, 6% 93%, 0% 100%,
         100% 100%, 100% 0%
       );
-      animation: paperTear 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: realPaperRip 1.05s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
       pointer-events: none;
     }
 
@@ -331,7 +310,7 @@
       100% { opacity: 0;   transform: scaleY(1); }
     }
 
-    /* Two-stage motion: first peel/rip slightly, then fall away */
+    /* 3D peel from the top corner, then flutter/drop downward */
     @keyframes realPaperRip {
       0% {
         transform: perspective(600px) translate(0, 0) rotate(0deg) rotateY(0deg);
