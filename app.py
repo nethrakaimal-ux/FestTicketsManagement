@@ -62,7 +62,7 @@ def login():
         con = get_database()
         cursor = con.cursor(dictionary=True)
 
-        if email.startswith("admin@") or "@admin" in email:
+        if email.startswith("admin@") or "@admin" in email or email.endswith("vit.ac.in"):
             cursor.execute("SELECT * FROM users WHERE email=%s AND password=%s", (email, password))
         else:
             cursor.execute("SELECT * FROM users WHERE email=%s AND password=%s AND reg_no=%s", (email, password, reg_no))
@@ -83,14 +83,24 @@ def login():
 
 @app.route("/register",methods=["GET", "POST"])
 def register():
+    EMAIL_REGEX = r"^[a-zA-Z0-9._%+-]+@(vitstudent|vit)\.ac\.in$"
     if request.method == "POST":
         name = request.form.get("name","").strip()
         email = request.form["email"].strip().lower()
         password = request.form["password"].strip()
         reg_no = request.form.get("reg_no","").strip().upper()
 
+        if not re.match(EMAIL_REGEX,email):
+            return render_template("register.html",error="Please enter valid VIT Email address.")
         con = get_database()
-        cursor = con.cursor()
+        cursor = con.cursor(dictionary=True)
+
+        if email.startswith("admin@") or "@admin" in email or email.endswith("vit.ac.in"):
+            cursor.execute("SELECT * FROM users WHERE email=%s AND password=%s", (email, password))
+        else:
+            cursor.execute("SELECT * FROM users WHERE email=%s AND password=%s AND reg_no=%s", (email, password, reg_no))
+        
+
         try:
             cursor.execute(
                 "INSERT INTO users (name, email, password, role, reg_no) VALUES (%s, %s, %s, 'ATTENDEE',%s)",
